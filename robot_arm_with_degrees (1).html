@@ -1,0 +1,276 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body,html{background:#f0f0f0;}
+.app{background:#f0f0f0;font-family:'Roboto',sans-serif;max-width:400px;border:1px solid #ccc;}
+.topbar{background:#fff;text-align:center;padding:10px;font-size:15px;font-weight:500;color:#222;border-bottom:1px solid #ddd;}
+.btnrow{display:flex;background:#fff;border-bottom:2px solid #ddd;}
+.btnrow button{flex:1;padding:10px 2px;font-size:13px;font-weight:500;border:none;cursor:pointer;border-right:1px solid #ddd;}
+.btnrow button:last-child{border-right:none;}
+.btn-connect{background:#4caf50;color:#fff;}
+.btn-status{background:#fff;color:#e53935;font-weight:500;}
+.btn-disconnect{background:#757575;color:#fff;}
+.content{display:flex;background:#f0f0f0;min-height:440px;}
+.arm-wrap{width:120px;flex-shrink:0;padding:8px 0 8px 8px;}
+.sliders-wrap{flex:1;padding:6px 6px 6px 0;display:flex;flex-direction:column;justify-content:space-around;}
+.srow{display:flex;align-items:center;gap:4px;padding:2px 0;}
+.slbl{font-size:11px;color:#333;width:62px;text-align:right;flex-shrink:0;line-height:1.2;}
+.slbl.italic{font-style:italic;color:#555;}
+.slider-col{display:flex;flex-direction:column;flex:1;gap:2px;}
+.deg-row{display:flex;align-items:center;gap:4px;}
+input[type=range]{flex:1;-webkit-appearance:none;height:24px;background:#1a1a1a;border-radius:5px;cursor:pointer;padding:0;outline:none;}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:24px;border-radius:4px;background:#e89020;cursor:pointer;}
+input[type=range].spd::-webkit-slider-thumb{background:#e53935;}
+.deg-box{background:#1a1a1a;color:#00e5ff;font-size:11px;font-family:'Courier New',monospace;font-weight:700;padding:2px 5px;border-radius:3px;min-width:38px;text-align:center;border:1px solid #333;}
+.deg-box.spd-box{color:#ff6e6e;}
+.angle-arc{display:flex;align-items:center;justify-content:center;width:36px;flex-shrink:0;}
+.footer{display:flex;gap:2px;padding:2px;background:#ccc;}
+.footer button{flex:1;padding:12px 4px;font-size:13px;font-weight:700;letter-spacing:1.5px;border:none;cursor:pointer;border-radius:2px;}
+.btn-save{background:#4caf50;color:#fff;}
+.btn-run{background:#2196f3;color:#fff;}
+.btn-reset{background:#f44336;color:#fff;}
+.footer button:active{opacity:0.8;}
+.savedbar{background:#e8e8e8;text-align:center;padding:5px 0;font-size:12px;color:#444;border-top:1px solid #ddd;}
+.divider{border:none;border-top:1px solid #ccc;margin:4px 0;}
+</style>
+
+<div class="app">
+  <div class="topbar">Arduino Robot Arm Control</div>
+  <div class="btnrow">
+    <button class="btn-connect" onclick="doConnect()">Connect</button>
+    <button class="btn-status" id="statusBtn">Disconnected</button>
+    <button class="btn-disconnect" onclick="doDisconnect()">Disconnect</button>
+  </div>
+
+  <div class="content">
+    <div class="arm-wrap">
+      <svg viewBox="0 0 110 430" width="110" height="430">
+        <rect x="35" y="398" width="40" height="18" rx="3" fill="#aaa"/>
+        <rect x="42" y="378" width="26" height="22" rx="3" fill="#777"/>
+        <rect x="36" y="305" width="38" height="75" rx="4" fill="#1565c0"/>
+        <rect x="42" y="287" width="26" height="20" rx="3" fill="#555"/>
+        <rect x="38" y="230" width="34" height="59" rx="4" fill="#1565c0"/>
+        <rect x="42" y="213" width="26" height="19" rx="3" fill="#555"/>
+        <rect x="40" y="167" width="30" height="48" rx="3" fill="#1565c0"/>
+        <rect x="43" y="151" width="24" height="18" rx="3" fill="#555"/>
+        <rect x="42" y="115" width="26" height="38" rx="3" fill="#1565c0"/>
+        <rect x="44" y="99"  width="22" height="18" rx="3" fill="#555"/>
+        <rect x="38" y="60"  width="14" height="38" rx="3" fill="#1565c0"/>
+        <rect x="58" y="60"  width="14" height="38" rx="3" fill="#1565c0"/>
+        <rect x="36" y="48"  width="38" height="14" rx="3" fill="#555"/>
+        <circle cx="55" cy="410" r="11" fill="#444"/>
+        <circle cx="55" cy="410" r="5"  fill="#999"/>
+        <!-- connector lines -->
+        <line x1="36" y1="342" x2="10" y2="342" stroke="#e89020" stroke-width="2"/>
+        <line x1="36" y1="270" x2="10" y2="270" stroke="#e89020" stroke-width="2"/>
+        <line x1="36" y1="248" x2="10" y2="248" stroke="#e89020" stroke-width="2"/>
+        <line x1="36" y1="191" x2="10" y2="191" stroke="#e89020" stroke-width="2"/>
+        <line x1="36" y1="134" x2="10" y2="134" stroke="#e89020" stroke-width="2"/>
+        <line x1="74" y1="79"  x2="100" y2="79"  stroke="#e89020" stroke-width="2"/>
+      </svg>
+    </div>
+
+    <div class="sliders-wrap">
+
+      <!-- Grip -->
+      <div class="srow">
+        <span class="slbl">Grip</span>
+        <div class="slider-col">
+          <div class="deg-row">
+            <input type="range" min="0" max="180" value="80" id="s6" oninput="sv(6,this.value)">
+            <span class="deg-box" id="d6">80°</span>
+            <svg class="angle-arc" id="arc6" viewBox="0 0 36 36" width="36" height="36"></svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Wrist Pitch -->
+      <div class="srow">
+        <span class="slbl">Wrist Pitch</span>
+        <div class="slider-col">
+          <div class="deg-row">
+            <input type="range" min="0" max="180" value="85" id="s5" oninput="sv(5,this.value)">
+            <span class="deg-box" id="d5">85°</span>
+            <svg class="angle-arc" id="arc5" viewBox="0 0 36 36" width="36" height="36"></svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Wrist Roll -->
+      <div class="srow">
+        <span class="slbl">Wrist Roll</span>
+        <div class="slider-col">
+          <div class="deg-row">
+            <input type="range" min="0" max="180" value="140" id="s4" oninput="sv(4,this.value)">
+            <span class="deg-box" id="d4">140°</span>
+            <svg class="angle-arc" id="arc4" viewBox="0 0 36 36" width="36" height="36"></svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Elbow -->
+      <div class="srow">
+        <span class="slbl">Elbow</span>
+        <div class="slider-col">
+          <div class="deg-row">
+            <input type="range" min="0" max="180" value="35" id="s3" oninput="sv(3,this.value)">
+            <span class="deg-box" id="d3">35°</span>
+            <svg class="angle-arc" id="arc3" viewBox="0 0 36 36" width="36" height="36"></svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Shoulder -->
+      <div class="srow">
+        <span class="slbl">Shoulder</span>
+        <div class="slider-col">
+          <div class="deg-row">
+            <input type="range" min="0" max="180" value="150" id="s2" oninput="sv(2,this.value)">
+            <span class="deg-box" id="d2">150°</span>
+            <svg class="angle-arc" id="arc2" viewBox="0 0 36 36" width="36" height="36"></svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Waist -->
+      <div class="srow">
+        <span class="slbl">Waist</span>
+        <div class="slider-col">
+          <div class="deg-row">
+            <input type="range" min="0" max="180" value="90" id="s1" oninput="sv(1,this.value)">
+            <span class="deg-box" id="d1">90°</span>
+            <svg class="angle-arc" id="arc1" viewBox="0 0 36 36" width="36" height="36"></svg>
+          </div>
+        </div>
+      </div>
+
+      <hr class="divider">
+
+      <!-- Speed -->
+      <div class="srow">
+        <span class="slbl italic">Speed</span>
+        <div class="slider-col">
+          <div class="deg-row">
+            <input type="range" class="spd" min="5" max="100" value="20" id="ss" oninput="spd(this.value)">
+            <span class="deg-box spd-box" id="ds">20ms</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="footer">
+    <button class="btn-save" onclick="doSave()">SAVE</button>
+    <button class="btn-run" onclick="doRun()">RUN</button>
+    <button class="btn-reset" onclick="doReset()">RESET</button>
+  </div>
+  <div class="savedbar" id="savedBar">Positions saved: 0</div>
+</div>
+
+<script>
+let connected=false,btDevice=null,btChar=null,steps=0;
+const enc=new TextEncoder();
+
+// Draw arc indicator in SVG
+function drawArc(id, deg){
+  const svg=document.getElementById(id);
+  svg.innerHTML='';
+  const cx=18,cy=20,r=13;
+  // background arc
+  const bgPath=describeArc(cx,cy,r,0,180);
+  const bg=document.createElementNS('http://www.w3.org/2000/svg','path');
+  bg.setAttribute('d',bgPath);bg.setAttribute('stroke','#333');
+  bg.setAttribute('stroke-width','3');bg.setAttribute('fill','none');
+  svg.appendChild(bg);
+  // foreground arc
+  if(deg>0){
+    const fgPath=describeArc(cx,cy,r,0,deg);
+    const fg=document.createElementNS('http://www.w3.org/2000/svg','path');
+    fg.setAttribute('d',fgPath);
+    const col=deg<60?'#4caf50':deg<120?'#e89020':'#e53935';
+    fg.setAttribute('stroke',col);
+    fg.setAttribute('stroke-width','3');fg.setAttribute('fill','none');
+    fg.setAttribute('stroke-linecap','round');
+    svg.appendChild(fg);
+  }
+  // needle
+  const rad=(deg-90)*Math.PI/180;
+  const nx=cx+r*Math.cos(rad),ny=cy+r*Math.sin(rad);
+  const ln=document.createElementNS('http://www.w3.org/2000/svg','line');
+  ln.setAttribute('x1',cx);ln.setAttribute('y1',cy);
+  ln.setAttribute('x2',nx);ln.setAttribute('y2',ny);
+  ln.setAttribute('stroke','#fff');ln.setAttribute('stroke-width','1.5');
+  ln.setAttribute('stroke-linecap','round');
+  svg.appendChild(ln);
+  const dot=document.createElementNS('http://www.w3.org/2000/svg','circle');
+  dot.setAttribute('cx',cx);dot.setAttribute('cy',cy);dot.setAttribute('r','2');
+  dot.setAttribute('fill','#fff');
+  svg.appendChild(dot);
+}
+
+function polarToXY(cx,cy,r,angleDeg){
+  const rad=(angleDeg-90)*Math.PI/180;
+  return {x:cx+r*Math.cos(rad),y:cy+r*Math.sin(rad)};
+}
+function describeArc(cx,cy,r,startDeg,endDeg){
+  const s=polarToXY(cx,cy,r,startDeg),e=polarToXY(cx,cy,r,endDeg);
+  const large=endDeg-startDeg>180?1:0;
+  return `M${s.x},${s.y} A${r},${r} 0 ${large} 1 ${e.x},${e.y}`;
+}
+
+// init arcs
+const initVals={1:90,2:150,3:35,4:140,5:85,6:80};
+for(let i=1;i<=6;i++) drawArc('arc'+i,initVals[i]);
+
+async function doConnect(){
+  if(connected)return;
+  if(!navigator.bluetooth){setStatus('Not supported','#e53935');return;}
+  setStatus('Connecting...','#f57c00');
+  try{
+    btDevice=await navigator.bluetooth.requestDevice({
+      acceptAllDevices:true,
+      optionalServices:['0000ffe0-0000-1000-8000-00805f9b34fb']
+    });
+    const srv=await btDevice.gatt.connect();
+    const svc=await srv.getPrimaryService('0000ffe0-0000-1000-8000-00805f9b34fb');
+    btChar=await svc.getCharacteristic('0000ffe1-0000-1000-8000-00805f9b34fb');
+    connected=true;
+    setStatus('Connected','#2e7d32');
+    btDevice.addEventListener('gattserverdisconnected',()=>{
+      connected=false;btChar=null;setStatus('Disconnected','#e53935');
+    });
+  }catch(e){setStatus('Disconnected','#e53935');}
+}
+
+function doDisconnect(){
+  if(btDevice&&btDevice.gatt.connected)btDevice.gatt.disconnect();
+  connected=false;btChar=null;setStatus('Disconnected','#e53935');
+}
+
+function setStatus(t,c){
+  const b=document.getElementById('statusBtn');b.textContent=t;b.style.color=c;
+}
+
+async function send(s){
+  if(!connected||!btChar)return;
+  try{await btChar.writeValue(enc.encode(s));}catch(e){}
+}
+
+let tm={};
+function sv(n,v){
+  document.getElementById('d'+n).textContent=v+'°';
+  drawArc('arc'+n,parseInt(v));
+  clearTimeout(tm[n]);
+  tm[n]=setTimeout(()=>send('s'+n+v),80);
+}
+function spd(v){
+  document.getElementById('ds').textContent=v+'ms';
+  clearTimeout(tm.s);
+  tm.s=setTimeout(()=>send('ss'+v),150);
+}
+
+function doSave(){send('SAVE');steps++;document.getElementById('savedBar').textContent='Positions saved: '+steps;}
+function doRun(){send('RUN');}
+function doReset(){send('RESET');steps=0;document.getElementById('savedBar').textContent='Positions saved: 0';}
+</script>
